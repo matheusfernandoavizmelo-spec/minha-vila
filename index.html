@@ -68,4 +68,13 @@ $('arquivoBackup').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{l
 $('csv').onclick=()=>{let rows=[['Casa','Mês','Valor','Data','Observação'],...db.payments.map(p=>[p.house,p.month,p.value,p.date,p.obs])];download('pagamentos-minha-vila.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')};
 $('limpar').onclick=()=>{if(confirm('Tem certeza? Excluirá os dados salvos neste navegador. Faça backup antes.')){localStorage.removeItem('minhaVilaDB');location.reload()}};
 $('alMes').value=month;$('alData').value=today;$('gData').value=today;render();
-</script></body></html>
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</html>
