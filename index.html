@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#174b3b"><title>Minha Vila</title>
+<style>
+:root{--green:#174b3b;--bg:#f4f6f5;--white:#fff;--line:#dce4df;--muted:#5b6b63}
+*{box-sizing:border-box}body{margin:0;font:16px system-ui,Arial;background:var(--bg);color:#17231d}
+header{background:var(--green);color:white;padding:20px 16px 16px}header h1{margin:0;font-size:25px}header p{margin:5px 0 0;opacity:.9}
+main{max-width:850px;margin:auto;padding:14px}.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:12px}
+button,.tab{border:0;border-radius:10px;padding:11px 13px;background:#e2ebe6;color:#173d30;font-weight:650;cursor:pointer}
+.tab.active,.primary{background:var(--green);color:white}.panel,.stat{background:white;border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:13px}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat strong{display:block;font-size:23px;color:var(--green)}.stat span{font-size:13px;color:var(--muted)}
+label{display:block;font-size:14px;font-weight:650;margin:9px 0 5px}input,select,textarea{width:100%;padding:11px;border:1px solid #cbd8d0;border-radius:9px;background:white;font:inherit}textarea{min-height:70px}
+form button{margin-top:12px}.house{display:flex;justify-content:space-between;gap:8px;align-items:center}.house small,.muted{color:var(--muted)}.hidden{display:none!important}.item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.danger{background:#fff0ed;color:#a42c1c}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.notice{background:#fff7df;border-radius:10px;padding:12px;font-size:14px}
+@media(min-width:650px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<header><h1>🏠 Minha Vila</h1><p>Controle pessoal das suas 16 casas</p></header>
+<main>
+<div class="tabs" id="tabs">
+<button class="tab active" data-page="inicio">Início</button><button class="tab" data-page="casas">Casas</button><button class="tab" data-page="aluguels">Aluguéis</button><button class="tab" data-page="gastos">Despesas</button><button class="tab" data-page="manutencao">Manutenção</button><button class="tab" data-page="relatorios">Relatórios e backup</button>
+</div>
+<section id="inicio" class="page">
+<div class="stats"><div class="stat"><span>Casas cadastradas</span><strong>16</strong></div><div class="stat"><span>Aluguéis registrados</span><strong id="nPagos">R$ 0</strong></div><div class="stat"><span>Despesas registradas</span><strong id="nGastos">R$ 0</strong></div><div class="stat"><span>Manutenções abertas</span><strong id="nManut">0</strong></div></div>
+<div class="panel"><h2>Resumo</h2><div id="resumo" class="muted">Registre os pagamentos, gastos e manutenções para ver o resumo aqui.</div></div>
+<div class="notice">Seus dados ficam salvos neste navegador. Use “Exportar backup” regularmente e guarde o arquivo em local seguro. Limpar os dados do navegador pode apagar os registros.</div>
+</section>
+<section id="casas" class="page hidden"><div class="panel"><h2>Casas e moradores</h2><p class="muted">Edite as informações de cada casa. Os registros ficam neste celular/navegador.</p><div id="listaCasas" class="grid"></div></div><div class="panel"><h2>Editar casa</h2><form id="formCasa"><label>Casa</label><select id="casaNum"></select><label>Nome do morador</label><input id="morador" placeholder="Nome do morador"><label>Aluguel mensal (R$)</label><input id="valorCasa" type="number" min="0" step=".01"><label>Telefone (opcional)</label><input id="fone" type="tel"><label>Observações</label><textarea id="obsCasa"></textarea><button class="primary">Salvar casa</button></form></div></section>
+<section id="aluguels" class="page hidden"><div class="panel"><h2>Registrar aluguel recebido</h2><form id="formAluguel"><label>Casa</label><select id="alCasa"></select><label>Mês de referência</label><input id="alMes" type="month" required><label>Valor recebido (R$)</label><input id="alValor" type="number" min=".01" step=".01" required><label>Data do pagamento</label><input id="alData" type="date" required><label>Observação</label><input id="alObs" placeholder="Ex.: pagamento parcial"><button class="primary">Registrar pagamento</button></form></div><div class="panel"><h2>Pagamentos registrados</h2><div id="listaAluguel"></div></div></section>
+<section id="gastos" class="page hidden"><div class="panel"><h2>Registrar despesa</h2><form id="formGasto"><label>Descrição</label><input id="gDesc" required placeholder="Ex.: conserto do portão"><label>Categoria</label><select id="gCat"><option>Reparos</option><option>Água</option><option>Energia</option><option>Limpeza</option><option>Impostos</option><option>Outros</option></select><label>Valor (R$)</label><input id="gValor" type="number" min=".01" step=".01" required><label>Data</label><input id="gData" type="date" required><label>Casa relacionada (opcional)</label><select id="gCasa"><option value="">Área comum / geral</option></select><button class="primary">Salvar despesa</button></form></div><div class="panel"><h2>Despesas registradas</h2><div id="listaGasto"></div></div></section>
+<section id="manutencao" class="page hidden"><div class="panel"><h2>Registrar manutenção</h2><form id="formManut"><label>Casa</label><select id="mCasa"></select><label>Problema / serviço</label><input id="mDesc" required placeholder="Ex.: vazamento na cozinha"><label>Prioridade</label><select id="mPrior"><option>Normal</option><option>Alta</option><option>Urgente</option></select><label>Status</label><select id="mStatus"><option>Aberta</option><option>Em andamento</option><option>Concluída</option></select><label>Custo estimado (R$)</label><input id="mValor" type="number" min="0" step=".01" value="0"><label>Observações</label><textarea id="mObs"></textarea><button class="primary">Salvar manutenção</button></form></div><div class="panel"><h2>Manutenções</h2><div id="listaManut"></div></div></section>
+<section id="relatorios" class="page hidden"><div class="panel"><h2>Relatórios</h2><div id="relatorio"></div><div class="actions"><button class="primary" id="csv">Exportar CSV de pagamentos</button><button class="primary" id="backup">Exportar backup completo</button><button id="restaurar">Importar backup JSON</button><input id="arquivoBackup" type="file" accept=".json,application/json" class="hidden"><button class="danger" id="limpar">Apagar todos os registros</button></div><p class="muted">Guarde o backup em um local seguro. A restauração substitui os dados atuais pelos dados do arquivo selecionado.</p></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id), money=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const today=new Date().toISOString().slice(0,10), month=today.slice(0,7);
+let db={houses:Array.from({length:16},(_,i)=>({id:i+1,name:'',rent:0,phone:'',obs:''})),payments:[],expenses:[],maintenance:[]};
+try{let saved=localStorage.getItem('minhaVilaDB');if(saved){let d=JSON.parse(saved);if(d&&d.houses?.length===16)db=d}}catch(e){}
+function save(){localStorage.setItem('minhaVilaDB',JSON.stringify(db));render()}
+function fillSelect(id,includeGeneral=false){$(id).innerHTML=(includeGeneral?'<option value="">Área comum / geral</option>':'')+db.houses.map(h=>`<option value="${h.id}">Casa ${h.id}${h.name?' — '+esc(h.name):''}</option>`).join('')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+$('listaCasas').innerHTML=db.houses.map(h=>`<div class="panel house"><div><b>Casa ${h.id}</b><br><small>${esc(h.name||'Morador não cadastrado')} · ${money(h.rent)}/mês</small></div><button data-edit="${h.id}">Editar</button></div>`).join('');
+$('nPagos').textContent=money(db.payments.reduce((s,p)=>s+Number(p.value),0));$('nGastos').textContent=money(db.expenses.reduce((s,e)=>s+Number(e.value),0));$('nManut').textContent=db.maintenance.filter(m=>m.status!=='Concluída').length;
+$('resumo').textContent=`Pagamentos registrados: ${db.payments.length}. Despesas registradas: ${db.expenses.length}. Manutenções abertas: ${db.maintenance.filter(m=>m.status!=='Concluída').length}.`;
+$('listaAluguel').innerHTML=db.payments.length?db.payments.slice().reverse().map((p,i)=>`<div class="item"><b>Casa ${p.house} — ${money(p.value)}</b><br><small>${esc(p.month)} · pago em ${esc(p.date)} ${p.obs?'· '+esc(p.obs):''}</small> <button data-del="payments" data-i="${db.payments.length-1-i}">Excluir</button></div>`).join(''):'Nenhum pagamento registrado.';
+$('listaGasto').innerHTML=db.expenses.length?db.expenses.slice().reverse().map((e,i)=>`<div class="item"><b>${esc(e.desc)} — ${money(e.value)}</b><br><small>${esc(e.date)} · ${esc(e.cat)} · ${e.house?'Casa '+e.house:'Geral'}</small> <button data-del="expenses" data-i="${db.expenses.length-1-i}">Excluir</button></div>`).join(''):'Nenhuma despesa registrada.';
+$('listaManut').innerHTML=db.maintenance.length?db.maintenance.slice().reverse().map((m,i)=>`<div class="item"><b>Casa ${m.house}: ${esc(m.desc)}</b><br><small>${esc(m.priority)} · ${esc(m.status)} · ${money(m.value)}</small><br><select data-status="${db.maintenance.length-1-i}"><option ${m.status==='Aberta'?'selected':''}>Aberta</option><option ${m.status==='Em andamento'?'selected':''}>Em andamento</option><option ${m.status==='Concluída'?'selected':''}>Concluída</option></select> <button data-del="maintenance" data-i="${db.maintenance.length-1-i}">Excluir</button></div>`).join(''):'Nenhuma manutenção registrada.';
+$('relatorio').innerHTML=`<p><b>Total recebido:</b> ${money(db.payments.reduce((s,p)=>s+Number(p.value),0))}</p><p><b>Total de despesas:</b> ${money(db.expenses.reduce((s,e)=>s+Number(e.value),0))}</p><p><b>Saldo registrado:</b> ${money(db.payments.reduce((s,p)=>s+Number(p.value),0)-db.expenses.reduce((s,e)=>s+Number(e.value),0))}</p>`;
+['casaNum','alCasa','gCasa','mCasa'].forEach(id=>fillSelect(id,id==='gCasa'));
+}
+$('tabs').addEventListener('click',e=>{let b=e.target.closest('[data-page]');if(!b)return;document.querySelectorAll('.page').forEach(p=>p.classList.add('hidden'));$(b.dataset.page).classList.remove('hidden');document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b))});
+$('listaCasas').addEventListener('click',e=>{let id=Number(e.target.dataset.edit);if(!id)return;let h=db.houses[id-1];$('casaNum').value=id;$('morador').value=h.name;$('valorCasa').value=h.rent;$('fone').value=h.phone;$('obsCasa').value=h.obs;document.querySelector('[data-page="casas"]').click();$('formCasa').scrollIntoView({behavior:'smooth'})});
+$('formCasa').onsubmit=e=>{e.preventDefault();let h=db.houses[Number($('casaNum').value)-1];h.name=$('morador').value;h.rent=Number($('valorCasa').value)||0;h.phone=$('fone').value;h.obs=$('obsCasa').value;save();e.target.reset()};
+$('formAluguel').onsubmit=e=>{e.preventDefault();db.payments.push({house:Number($('alCasa').value),month:$('alMes').value,value:Number($('alValor').value),date:$('alData').value,obs:$('alObs').value});save();e.target.reset();$('alMes').value=month;$('alData').value=today};
+$('formGasto').onsubmit=e=>{e.preventDefault();db.expenses.push({desc:$('gDesc').value,cat:$('gCat').value,value:Number($('gValor').value),date:$('gData').value,house:$('gCasa').value});save();e.target.reset();$('gData').value=today};
+$('formManut').onsubmit=e=>{e.preventDefault();db.maintenance.push({house:Number($('mCasa').value),desc:$('mDesc').value,priority:$('mPrior').value,status:$('mStatus').value,value:Number($('mValor').value)||0,obs:$('mObs').value});save();e.target.reset()};
+document.body.addEventListener('click',e=>{let d=e.target.dataset.del;if(d&&confirm('Excluir este registro?')){db[d].splice(Number(e.target.dataset.i),1);save()}});
+document.body.addEventListener('change',e=>{if(e.target.dataset.status!==undefined){db.maintenance[Number(e.target.dataset.status)].status=e.target.value;save()}});
+function download(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+$('backup').onclick=()=>download('backup-minha-vila-'+today+'.json',JSON.stringify(db,null,2),'application/json');
+$('restaurar').onclick=()=>$('arquivoBackup').click();
+$('arquivoBackup').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let d=JSON.parse(await f.text());if(!d.houses||!d.payments||!d.expenses||!d.maintenance)throw 0;if(confirm('Substituir os dados atuais pelo backup?')){db=d;save();alert('Backup importado.')}}catch(err){alert('Não foi possível ler esse backup.')}e.target.value=''};
+$('csv').onclick=()=>{let rows=[['Casa','Mês','Valor','Data','Observação'],...db.payments.map(p=>[p.house,p.month,p.value,p.date,p.obs])];download('pagamentos-minha-vila.csv','\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\n'),'text/csv;charset=utf-8')};
+$('limpar').onclick=()=>{if(confirm('Tem certeza? Excluirá os dados salvos neste navegador. Faça backup antes.')){localStorage.removeItem('minhaVilaDB');location.reload()}};
+$('alMes').value=month;$('alData').value=today;$('gData').value=today;render();
+</script></body></html>
